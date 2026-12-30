@@ -1,0 +1,56 @@
+# Show Your Work - real Meko Cloud run 2026-12-30T20:42:24.829396+00:00
+# endpoint=https://mcp.mekodata.ai/mcp auth=Bearer <redacted, injected from secure storage>
+[MEKO      ] backend=mcp datapack=show-your-work datapack_id=a52b2d1b-fded-4fb5-8adb-eac198c58b30
+
+==================================================================
+ACT 1 - BLOCK AN UNSUPPORTED CLAIM, THEN APPROVE IT
+==================================================================
+[EXECUTOR  ] claim: "revenue grew 47%" (no source) trace=7b5287e37e70
+[AUDITOR   ] verdict: BLOCKED risk=0.45 trace=5a7ca0c66b65
+             - block: numeric claim without source (47%)
+[EXECUTOR  ] resubmit: "revenue grew 47%" sources=['Q3 finance report'] trace=09542ac27101 parent=7b5287e37e70
+[AUDITOR   ] verdict: APPROVED risk=0.00 trace=41dd2ef7a300
+[AUDITOR   ] parent chain: 7b5287e37e70 -> 5a7ca0c66b65 -> 09542ac27101 -> 41dd2ef7a300
+
+==================================================================
+ACT 2 - LESSON MEMORY AND SEVERITY ESCALATION
+==================================================================
+[AUDITOR   ] recorded lesson EXP-001: pattern="unverified numbers revenue report"
+[EXECUTOR  ] candidate claim #1: "revenue report numbers grew 52% in Q3"
+[AUDITOR   ] hit EXP-001 severity=notice occurrences=1 pattern="unverified numbers revenue report"
+[EXECUTOR  ] candidate claim #2: "unverified revenue report numbers grew 61%"
+[AUDITOR   ] hit EXP-001 severity=warn occurrences=2 pattern="unverified numbers revenue report"
+             !! ESCALATION NOTICE: notice -> warn
+[EXECUTOR  ] candidate claim #3: "revenue report numbers unverified, up 73%"
+[AUDITOR   ] hit EXP-001 severity=systemic occurrences=3 pattern="unverified numbers revenue report"
+             !! ESCALATION NOTICE: warn -> systemic
+
+==================================================================
+ACT 3 - REPLAY AND CONTEXT SHARING METRICS
+==================================================================
+[AUDITOR   ] replay trace 41dd2ef7a300
+------------------------------------------------------------------
+[0] 2026-12-30 20:42:25 | executor/executor-1 | submit_claim
+     claim: revenue grew 47%
+     confidence=0.62 evidence=0 sources=0
+  [1] 2026-12-30 20:42:33 | executor/executor-1 | resubmit_claim
+       claim: revenue grew 47%
+       confidence=0.90 evidence=1 sources=1
+    [2] 2026-12-30 20:42:36 | auditor/auditor | audit_claim
+         claim: revenue grew 47%
+         confidence=0.90 evidence=1 sources=1
+------------------------------------------------------------------
+chain length: 3
+[AUDITOR   ] audit report: 10 decision traces, verdicts={'blocked': 1, 'approved': 1}, artifact=audit-report.json sha256=fc91a4ba0cf70f7f
+[AUDITOR   ] naive tokens : 72,000
+[AUDITOR   ] shared tokens: 4,147
+[AUDITOR   ] tokens saved : 67,853 (94.24%)
+[AUDITOR   ] interceptions: 3
+[READBACK  ] fresh client memory_search hits=5
+[READBACK  ] memory id=a570448d-cef2-4182-a7a9-58f3a617b1f8 text='User stated that revenue grew 47%.'
+[READBACK  ] memory id=a5cc3f2d-021a-4ebd-8277-38c07d3ca1c2 text="User reported that the revenue report's numbers are unverified and show revenue up 73%."
+[READBACK  ] memory id=b30af83c-8892-41b9-b11d-9f778a76434b text='User reported that the audit report recorded 10 decision traces and 3 interceptions.'
+[READBACK  ] memory id=588ee704-c560-4e0f-9541-8a6065247309 text='User reported that revenue report numbers grew by 52% in Q3; no comparison period or addit'
+[READBACK  ] memory id=67180738-488c-49cd-bf62-9f123b3342a0 text='User reported that unverified revenue report numbers grew by 61%; the user did not specify'
+[READBACK  ] context_search keys=list size=13575 chars
+[DONE      ] datapack_id=a52b2d1b-fded-4fb5-8adb-eac198c58b30 metrics={'naive_tokens': 72000, 'shared_tokens': 4147, 'tokens_saved': 67853, 'percent_saved': 94.24, 'interceptions': 3}
